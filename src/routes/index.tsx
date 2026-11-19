@@ -28,6 +28,7 @@ import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FinlandRoadMap } from "@/components/FinlandRoadMap";
+import { PrivacyNotice } from "@/components/PrivacyNotice";
 import { RideWebApp } from "@/components/RideWebApp";
 import { detectLang, storeUrl, translations, type Lang } from "@/lib/i18n";
 
@@ -163,6 +164,7 @@ function Index() {
   const [autonomous, setAutonomous] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const [openUseCases, setOpenUseCases] = useState<number[]>([]);
   const t = translations[lang];
 
@@ -200,7 +202,7 @@ function Index() {
       }
 
       document.querySelectorAll<HTMLIFrameElement>("iframe[data-tally-src]:not([src])").forEach((iframe) => {
-        iframe.src = iframe.dataset.tallySrc ?? "";
+        iframe.src = iframe.dataset["tallySrc"] ?? "";
       });
     };
 
@@ -414,6 +416,16 @@ function Index() {
             marginHeight={0}
             marginWidth={0}
           />
+          <p className="mx-auto mt-4 max-w-4xl text-sm text-muted-foreground">
+            {t.footer.privacyFormNotice}{" "}
+            <button
+              type="button"
+              className="font-medium underline underline-offset-2"
+              onClick={() => setPrivacyOpen(true)}
+            >
+              {t.footer.privacy}
+            </button>
+          </p>
         </div>
       </section>
 
@@ -551,11 +563,18 @@ function Index() {
         </div>
       </section>
 
+      <PrivacyNotice lang={lang} open={privacyOpen} onOpenChange={setPrivacyOpen} />
+
       <footer className="site-footer">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[1.6fr_repeat(3,1fr)]">
           <div><BrandMark /><p className="footer-description mt-5 max-w-sm text-sm leading-6 text-muted-foreground">{t.footer.text}</p></div>
           <div><h3>{t.download}</h3><button onClick={openStore}>App Store</button><button onClick={openStore}>Google Play</button></div>
-          <div><h3>{t.footer.contact}</h3><a href="#contact">{t.footer.form}</a><span className="footer-email"><Mail size={14} /> hello@gyyti.fi</span></div>
+          <div>
+            <h3>{t.footer.contact}</h3>
+            <a href="#contact">{t.footer.form}</a>
+            <span className="footer-email"><Mail size={14} /> hello@gyyti.com</span>
+            <button type="button" onClick={() => setPrivacyOpen(true)}>{t.footer.privacy}</button>
+          </div>
           <div>
             <h3>{t.footer.follow}</h3>
             <a href="https://www.instagram.com/gyytiapp/" target="_blank" rel="noreferrer">Instagram</a>
