@@ -1,5 +1,4 @@
 import type { Lang } from "@/lib/i18n";
-import { useEffect, useRef } from "react";
 
 interface ServiceDisclosure {
   name: string;
@@ -10,7 +9,7 @@ interface ServiceDisclosure {
 
 interface NoticeCopy {
   title: string;
-  closeLabel: string;
+  homeLabel: string;
   updated: string;
   intro: string;
   controllerHeading: string;
@@ -39,7 +38,7 @@ interface NoticeCopy {
 const notice: Record<Lang, NoticeCopy> = {
   fi: {
     title: "Tietosuoja- ja evästekäytännöt",
-    closeLabel: "Sulje",
+    homeLabel: "Takaisin Gyytiin",
     updated: "Päivitetty 15.11.2026",
     intro:
       "Tämä ilmoitus koskee gyyti.com-verkkosivua, sen yhteydenottolomaketta ja sivun kyytihakua. Gyyti-mobiilisovelluksen tietosuojailmoituksen mukaan sovellus ei kerää tietoja käyttäjän palvelun käytöstä tai teknisestä ympäristöstä. Tämä sovellusta koskeva tieto ei kuvaa verkkosivun ylläpitäjien, lomakepalvelun tai muiden ulkopuolisten palvelujen käsittelyä.",
@@ -135,7 +134,7 @@ const notice: Record<Lang, NoticeCopy> = {
   },
   en: {
     title: "Privacy and cookies",
-    closeLabel: "Close",
+    homeLabel: "Back to Gyyti",
     updated: "Last updated: 15 November 2026",
     intro:
       "This notice covers the gyyti.com website, its contact form and the ride search on this page. The Gyyti mobile app's privacy notice states that the app does not collect information about users' use of the service or their technical environment. This app-specific statement does not describe processing by the website host, form provider or other external services.",
@@ -242,58 +241,33 @@ const providerPolicies = [
   { name: "Pexels", href: "https://www.pexels.com/privacy-policy/" },
 ];
 
-export function PrivacyNotice({
-  lang,
-  open,
-  onOpenChange,
-}: {
-  lang: Lang;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
+export function PrivacyNotice({ lang }: { lang: Lang }) {
   const text = notice[lang];
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (open && !dialog.open) {
-      dialog.showModal();
-    } else if (!open && dialog.open) {
-      dialog.close();
-    }
-  }, [open]);
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby="privacy-modal-title"
-      aria-describedby="privacy-modal-description"
-      onCancel={() => onOpenChange(false)}
-      onClose={() => onOpenChange(false)}
-      className="fixed inset-0 m-auto h-[min(90dvh,900px)] max-h-[90dvh] w-[min(96vw,1100px)] max-w-none overflow-hidden rounded-xl border border-border bg-background p-0 text-foreground shadow-lg backdrop:bg-black/80"
-    >
-      <div className="flex h-full flex-col">
-        <header className="relative shrink-0 border-b border-border p-5 pr-24 text-left sm:p-6">
-          <button
-            type="button"
-            className="absolute right-5 top-5 rounded-sm px-2 py-1 text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring sm:right-6 sm:top-6"
-            onClick={() => onOpenChange(false)}
+    <main className="min-h-screen bg-background text-foreground">
+      <header className="border-b border-border">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5 sm:px-8">
+          <a
+            href="/"
+            className="text-sm font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
           >
-            {text.closeLabel}
-          </button>
+            {text.homeLabel}
+          </a>
+          <img className="h-8 w-auto" src="/Gyyti-light.png" alt="Gyyti" />
+        </div>
+      </header>
+      <article className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
+        <header className="border-b border-border pb-8">
           <p className="eyebrow">{text.updated}</p>
-          <h2 id="privacy-modal-title" className="mt-2 text-2xl font-semibold">
+          <h1 id="privacy-page-title" className="mt-2 text-3xl font-semibold sm:text-4xl">
             {text.title}
-          </h2>
-          <p id="privacy-modal-description" className="mt-3 leading-6 text-muted-foreground">
-            {text.intro}
-          </p>
+          </h1>
+          <p className="mt-3 max-w-4xl leading-6 text-muted-foreground">{text.intro}</p>
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">
+        <div className="py-8">
           <div className="max-w-4xl">
-            <div className="space-y-10">
+            <div className="space-y-10 leading-7">
               <section aria-labelledby="privacy-controller">
                 <h3 id="privacy-controller">{text.controllerHeading}</h3>
                 <p className="mt-3">{text.controller}</p>
@@ -398,7 +372,7 @@ export function PrivacyNotice({
             </div>
           </div>
         </div>
-      </div>
-    </dialog>
+      </article>
+    </main>
   );
 }
