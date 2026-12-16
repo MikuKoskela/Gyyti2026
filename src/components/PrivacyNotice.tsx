@@ -98,7 +98,7 @@ const notice: Record<Lang, NoticeCopy> = {
       {
         name: "Linkeistä avattavat palvelut",
         when: "Vain jos napsautat linkkiä.",
-        data: "Bliq, WhatsApp, Instagram, TikTok, App Store, Google Play, Unsplash ja OpenStreetMap saavat tietoja vasta, kun siirryt niiden sivuille. Paikalliset sivukuvat ja karttagrafiikka eivät itsessään hae sisältöä näistä palveluista.",
+        data: "WhatsApp, Instagram, TikTok, App Store, Google Play, Unsplash ja OpenStreetMap saavat tietoja vasta, kun siirryt niiden sivuille. Paikalliset sivukuvat ja karttagrafiikka eivät itsessään hae sisältöä näistä palveluista.",
         storage:
           "Kohdepalvelut käyttävät omia evästeitään ja tietosuojakäytäntöjään. Osa linkeistä estää lähetesivun välittämisen.",
       },
@@ -194,7 +194,7 @@ const notice: Record<Lang, NoticeCopy> = {
       {
         name: "Services opened from links",
         when: "Only if you click a link.",
-        data: "Bliq, WhatsApp, Instagram, TikTok, the App Store, Google Play, Unsplash and OpenStreetMap receive information when you visit their sites. Local site images and map graphics do not themselves request content from these services.",
+        data: "WhatsApp, Instagram, TikTok, the App Store, Google Play, Unsplash and OpenStreetMap receive information when you visit their sites. Local site images and map graphics do not themselves request content from these services.",
         storage:
           "Those services use their own cookies and privacy policies. Some links prevent the referring page from being sent.",
       },

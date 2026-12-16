@@ -16,33 +16,35 @@ import {
   MessageCircle,
   Monitor,
   Moon,
+  Palette,
   RouteIcon,
   ShieldCheck,
   Sparkles,
   Sun,
+  Ticket,
   Users,
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { FinlandRoadMap } from "@/components/FinlandRoadMap";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RideWebApp } from "@/components/RideWebApp";
+import { RoutePlanningAnimation } from "@/components/RoutePlanningAnimation";
 import { detectLang, storeUrl, translations, type Lang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Gyyti — Kyydinjakopalvelu" },
+      { title: "Gyyti — Kimppakyydit helposti" },
       {
         name: "description",
-        content: "Gyyti on kyydinjakopalvelu, joka yhdistää samaan suuntaan kulkevat ihmiset työmatkoille, tapahtumiin ja yhteisöihin.",
+        content: "Gyyti on kimppakyyti alusta, jonka tavoite on yhdistää samaan suuntaan kulkevat ihmiset työmatkoille, tapahtumiin ja yhteisöihin.",
       },
-      { property: "og:title", content: "Gyyti — Kyydinjakopalvelu" },
+      { property: "og:title", content: "Gyyti — Ilmainen kimppakyyti sovellus" },
       {
         property: "og:description",
-        content: "Gyyti yhdistää samaan suuntaan kulkevat ihmiset työmatkoille, tapahtumiin ja yhteisöihin.",
+        content: "Ilmainen kimppakyyti sovellus autoilijoille ja matkustajille. Luo ja löydä kyyti helposti.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -102,16 +104,6 @@ function RoadNetwork({ dense = false }: { dense?: boolean }) {
   );
 }
 
-function RoutePreview({ label }: { label: string }) {
-  return (
-    <div className="visual-panel visual-panel-routes" role="img" aria-label={label}>
-      <RoadNetwork dense />
-      <div className="visual-grid" />
-      <div className="visual-panel-heading"><span className="status-dot" />{label}</div>
-    </div>
-  );
-}
-
 function ScopeImpactIllustration({ title }: { title: string }) {
   return (
     <svg
@@ -158,14 +150,17 @@ function ScopeImpactIllustration({ title }: { title: string }) {
   );
 }
 
+
 function Index() {
   const [lang, setLang] = useState<Lang>("fi");
   const [theme, setTheme] = useState<Theme>("system");
-  const [autonomous, setAutonomous] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
+  const [eventView, setEventView] = useState<"participants" | "planners">("participants");
   const [openUseCases, setOpenUseCases] = useState<number[]>([]);
   const t = translations[lang];
+  const planner = t.events.plannerShowcase;
 
   useEffect(() => { setLang(detectLang()); }, []);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
@@ -191,38 +186,6 @@ function Index() {
     systemTheme.addEventListener("change", applyTheme);
     return () => systemTheme.removeEventListener("change", applyTheme);
   }, [theme]);
-  useEffect(() => {
-    const widgetScriptSrc = "https://tally.so/widgets/embed.js";
-    const loadEmbeds = () => {
-      const tally = (window as Window & { Tally?: { loadEmbeds: () => void } }).Tally;
-      if (tally) {
-        tally.loadEmbeds();
-        return;
-      }
-
-      document.querySelectorAll<HTMLIFrameElement>("iframe[data-tally-src]:not([src])").forEach((iframe) => {
-        iframe.src = iframe.dataset["tallySrc"] ?? "";
-      });
-    };
-
-    const existingScript = document.querySelector<HTMLScriptElement>(`script[src="${widgetScriptSrc}"]`);
-    if (existingScript) {
-      if ((window as Window & { Tally?: { loadEmbeds: () => void } }).Tally) {
-        loadEmbeds();
-      } else {
-        existingScript.addEventListener("load", loadEmbeds, { once: true });
-        existingScript.addEventListener("error", loadEmbeds, { once: true });
-      }
-      return;
-    }
-
-    const script = document.createElement("script");
-    script.src = widgetScriptSrc;
-    script.addEventListener("load", loadEmbeds, { once: true });
-    script.addEventListener("error", loadEmbeds, { once: true });
-    document.body.appendChild(script);
-  }, [lang]);
-
   const changeLang = (next: Lang) => {
     setLang(next);
     try { localStorage.setItem("gyyti-lang", next); } catch {}
@@ -284,8 +247,9 @@ function Index() {
   );
 
   return (
-    <main className="min-h-screen overflow-hidden bg-background text-foreground">
-      <header className="glass-nav">
+    <main className="site-shell min-h-screen overflow-hidden bg-background text-foreground">
+      <div className="site-background-area">
+        <header className="glass-nav">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
           <BrandMark />
           <nav className="hidden items-center gap-8 md:flex" aria-label="Main">
@@ -320,110 +284,124 @@ function Index() {
         )}
       </header>
 
-      <RideWebApp lang={lang} />
+      <RideWebApp lang={lang} onDownload={openStore} />
 
-      <section className={`hero-stage hero-finfinder${autonomous ? " hero-autonomous" : ""}`}>
-        <FinlandRoadMap />
-        <div className="map-grid" />
-        <div className="hero-vignette" />
-        <div key={autonomous ? "b" : "a"} className={`hero-copy animate-stage-in${autonomous ? " hero-copy-business" : ""}`}>
-          {autonomous ? (
-            <div className="autonomous-hero-layout">
-              <div className="autonomous-hero-copy">
-                <a className="bliq-brand" href="https://www.bliq.ai/business" target="_blank" rel="noreferrer">
-                  <span className="bliq-brand-mark"><img src="/bliq-logo.svg" alt="" /></span>
-                  <span>Bliq</span>
-                  <span className="bliq-brand-divider" />
-                  <span>{t.hero2.businessTitle}</span>
-                </a>
-                <p className="eyebrow">{t.hero2.eyebrow}</p>
-                <h1 className="mt-5 font-display text-5xl font-semibold leading-[0.98] sm:text-7xl">
-                  {t.hero2.title1} <span className="text-accent">{t.hero2.title2}</span>
-                </h1>
-                <p className="autonomous-intro">{t.hero2.text}</p>
-                <div className="autonomous-discussion">
-                  <p className="autonomous-discussion-label">{t.hero2.discussionLabel}</p>
-                  <p>{t.hero2.discussion}</p>
+      <section id="events" className="content-section event-section bg-secondary">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="section-heading event-heading">
+            <div>
+              <p className="eyebrow">{t.events.eyebrow}</p>
+              <h2>{t.events.title}</h2>
+            </div>
+            <p>{t.events.intro}</p>
+          </div>
+          <div className="event-view-switch" role="group" aria-label={t.events.viewLabel}>
+            <button type="button" aria-pressed={eventView === "participants"} onClick={() => setEventView("participants")}>
+              <Users size={16} aria-hidden="true" />{t.events.participants}
+            </button>
+            <button type="button" aria-pressed={eventView === "planners"} onClick={() => setEventView("planners")}>
+              <Palette size={16} aria-hidden="true" />{t.events.planners}
+            </button>
+          </div>
+          {eventView === "participants" ? (
+            <div className="event-participant-layout">
+              <div className="event-showcase">
+                <div className="event-showcase-heading">
+                  <div><p className="event-overline">{t.events.upcoming}</p><h3>{t.events.discover}</h3></div>
+                  <CalendarDays size={22} aria-hidden="true" />
                 </div>
-                <div className="autonomous-hero-links">
-                  <Button onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}>
-                    {t.hero2.cta} <ArrowRight size={16} />
-                  </Button>
-                  <a href="https://www.bliq.ai/business" target="_blank" rel="noreferrer">
-                    {t.hero2.learnMore} <ArrowRight size={15} />
-                  </a>
-                </div>
-              </div>
-              <div className="autonomous-hero-gallery">
-                <figure className="autonomous-car-feature">
-                  <img src="/bliq-car.png" alt={t.hero2.carImageAlt} />
-                  <figcaption>
-                    <span>Bliq</span>
-                    <a href="https://www.bliq.ai/product" target="_blank" rel="noreferrer">{t.hero2.imageCredit}</a>
-                  </figcaption>
-                </figure>
-                <div className="autonomous-car-detail">
-                  <img src="/bliq-car-detail.jpg" alt={t.hero2.detailImageAlt} />
-                  <div>
-                    <span>{t.hero2.businessTitle}</span>
-                    <p>{t.hero2.businessText}</p>
-                  </div>
+                <div className="event-card-grid">
+                  {t.events.cards.map((event, index) => (
+                    <article className={`event-card event-card-${index + 1}`} key={event.title}>
+                      <div className="event-card-topline"><span>{event.kind}</span><span>{event.date}</span></div>
+                      <div className="event-card-content">
+                        <h4>{event.title}</h4>
+                        <p><MapPin size={14} aria-hidden="true" />{event.place}</p>
+                      </div>
+                      <div className="event-card-groups"><Users size={14} aria-hidden="true" />{event.groups}</div>
+                    </article>
+                  ))}
                 </div>
               </div>
+              <aside className="event-group-panel">
+                <span className="event-panel-icon"><Users size={20} aria-hidden="true" /></span>
+                <p className="eyebrow">{t.events.groupEyebrow}</p>
+                <h3>{t.events.groupTitle}</h3>
+                <p>{t.events.groupText}</p>
+                <div className="event-group-route">
+                  <span><i />{t.events.groupStart}</span>
+                  <span className="event-route-line" aria-hidden="true" />
+                  <span><i />{t.events.groupEnd}</span>
+                </div>
+                <p className="event-group-note">{t.events.groupNote}</p>
+              </aside>
             </div>
           ) : (
-            <>
-              <p className="eyebrow">{t.hero.eyebrow}</p>
-              <h1 className="mt-5 font-display text-5xl font-semibold leading-[0.95] sm:text-7xl lg:text-8xl">
-                {t.hero.title1}<br /><span className="text-accent">{t.hero.title2}</span>
-              </h1>
-              <p className="mt-7 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">{t.hero.text}</p>
-            </>
-          )}
-          <button
-            type="button"
-            className="hero-toggle mt-10"
-            aria-pressed={autonomous}
-            onClick={() => { logAction("Hero-tila vaihdettu"); setAutonomous((v) => !v); }}
-          >
-            <span className={`toggle-brand-mark${autonomous ? " toggle-brand-gyyti" : " toggle-brand-bliq"}`} aria-hidden="true">
-              <img src={autonomous ? "/Gyyti-light.png" : "/bliq-logo.svg"} alt="" />
-            </span>
-            {autonomous ? t.hero.toggleOff : t.hero.toggleOn}
-            <ArrowRight size={15} />
-          </button>
-          {!autonomous && <Button className="mt-4" onClick={openStore}>{t.hero.cta} <ArrowRight size={16} /></Button>}
-        </div>
-      </section>
-
-      <section id="contact" className="content-section contact-section bg-secondary">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">{t.footer.contact}</p>
-              <h2>{t.footer.formTitle}</h2>
+            <div className="planner-event-content">
+              <section className="planner-campaign-hero" aria-labelledby="planner-campaign-title">
+                <div className="planner-campaign-copy">
+                  <p className="planner-campaign-eyebrow">{planner.eyebrow}</p>
+                  <h3 id="planner-campaign-title"><span>{planner.headlineLead}</span> <span>{planner.headlineAccent}</span></h3>
+                  <p className="planner-campaign-intro">{planner.intro}</p>
+                  <div className="planner-campaign-actions">
+                    <button className="planner-book-button" type="button" onClick={() => setContactOpen(true)}>
+                      {planner.bookDemo}<ArrowRight size={17} aria-hidden="true" />
+                    </button>
+                    <button
+                      className="planner-themes-button"
+                      type="button"
+                      aria-controls="planner-theme-gallery"
+                      onClick={() => {
+                        const themeGallery = document.getElementById("planner-theme-gallery");
+                        if (!themeGallery) return;
+                        themeGallery.scrollIntoView({
+                          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+                          block: "start",
+                        });
+                        themeGallery.focus({ preventScroll: true });
+                      }}
+                    >
+                      {planner.browseThemes}<ArrowDown size={16} aria-hidden="true" />
+                    </button>
+                  </div>
+                  <p className="planner-campaign-audience">{planner.audience}</p>
+                </div>
+                <div className="planner-phone-stage" role="img" aria-label={planner.previewAlt}>
+                  <img
+                    className="planner-event-photo"
+                    src="/Eventphoto.PNG"
+                    alt=""
+                    decoding="async"
+                  />
+                </div>
+              </section>
+              <section className="planner-metrics" aria-label={planner.metricsLabel}>
+                {planner.metrics.map((metric) => (
+                  <article className="planner-metric-card" key={metric.value}>
+                    <strong className="planner-metric-value">{metric.value}</strong>
+                    <p>{metric.text}</p>
+                    {metric.source && <small>{metric.source}</small>}
+                  </article>
+                ))}
+              </section>
+              <section id="planner-theme-gallery" className="planner-theme-gallery" tabIndex={-1} aria-labelledby="planner-theme-title">
+                <div className="planner-theme-heading">
+                  <div><p className="planner-campaign-eyebrow">{planner.demoLabel}</p><h4 id="planner-theme-title">{planner.themesTitle}</h4></div>
+                  <p>{planner.themesIntro}</p>
+                </div>
+                <div className="planner-theme-grid">
+                  {planner.themes.map((theme, index) => (
+                    <article className={`planner-theme-card planner-theme-card-${index + 1}`} key={theme.title}>
+                      <span className="planner-theme-art" aria-hidden="true"><i /><i /><i /></span>
+                      <div><h5>{theme.title}</h5><p>{theme.text}</p></div>
+                      <ArrowRight size={17} aria-hidden="true" />
+                    </article>
+                  ))}
+                </div>
+              </section>
+              <p className="planner-demo-note">{planner.demoNote}</p>
             </div>
-          </div>
-          <iframe
-            key={lang}
-            className="contact-form-embed mx-auto w-full border-0"
-            data-tally-src={`https://tally.so/embed/${lang === "fi" ? "Z9jvrv" : "jeaYL9"}?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1`}
-            title={t.footer.formTitle}
-            height="200"
-            loading="lazy"
-            frameBorder={0}
-            marginHeight={0}
-            marginWidth={0}
-          />
-          <p className="mx-auto mt-4 max-w-4xl text-sm text-muted-foreground">
-            {t.footer.privacyFormNotice}{" "}
-            <Link
-              to="/privacy"
-              className="font-medium underline underline-offset-2"
-            >
-              {t.footer.privacy}
-            </Link>
-          </p>
+          )}
         </div>
       </section>
 
@@ -451,7 +429,13 @@ function Index() {
 
       <section id="optimointi" className="content-section bg-secondary">
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-2">
-          <RoutePreview label={t.optim.visual} />
+          <RoutePlanningAnimation
+            label={t.optim.visual}
+            description={t.optim.text}
+            originLabel={t.optim.visualOrigin}
+            destinationLabel={t.optim.visualDestination}
+            pickupLabel={t.optim.visualPickup}
+          />
           <div>
             <p className="eyebrow">{t.optim.eyebrow}</p>
             <h2>{t.optim.title}</h2>
@@ -549,8 +533,34 @@ function Index() {
         </DialogContent>
       </Dialog>
 
+      <Dialog open={contactOpen} onOpenChange={setContactOpen}>
+        <DialogContent closeLabel={lang === "fi" ? "Sulje" : "Close"} className="contact-dialog w-[min(94vw,800px)] max-h-[90vh] grid-rows-[auto_auto_auto_minmax(0,1fr)_auto] gap-0 overflow-y-auto p-0">
+          <div className="contact-dialog-art" aria-hidden="true">
+            <span className="contact-dialog-art-mark">G</span>
+            <i className="contact-dialog-art-line contact-dialog-art-line-one" />
+            <i className="contact-dialog-art-line contact-dialog-art-line-two" />
+          </div>
+          <DialogHeader className="px-6 pt-5">
+            <p className="eyebrow">{t.footer.contact}</p>
+            <DialogTitle>{t.footer.formTitle}</DialogTitle>
+            <DialogDescription>{t.footer.formDescription}</DialogDescription>
+          </DialogHeader>
+          <iframe
+            key={lang}
+            className="contact-form-embed mx-auto w-full border-0 px-4 pt-3"
+            src={`https://tally.so/embed/${lang === "fi" ? "Z9jvrv" : "jeaYL9"}?alignLeft=1&hideTitle=1&transparentBackground=1`}
+            title={t.footer.formTitle}
+            loading="eager"
+          />
+          <p className="px-6 pb-2 text-sm text-muted-foreground">{t.footer.privacyFormNotice}</p>
+          <p className="px-6 pb-6 text-sm">
+            <Link to="/privacy" className="font-medium underline underline-offset-2">{t.footer.privacy}</Link>
+          </p>
+        </DialogContent>
+      </Dialog>
+      </div>
+
       <section id="yhteiso" className="community-section">
-        <RoadNetwork />
         <div className="relative z-10 mx-auto max-w-3xl px-5 text-center">
           <p className="eyebrow text-primary-foreground/70">{t.community.eyebrow}</p>
           <h2>{t.community.title}</h2>
@@ -567,11 +577,11 @@ function Index() {
           <div><h3>{t.download}</h3><button onClick={openStore}>App Store</button><button onClick={openStore}>Google Play</button></div>
           <div>
             <h3>{t.footer.contact}</h3>
-            <a href="#contact">{t.footer.form}</a>
+            <button type="button" onClick={() => setContactOpen(true)}>{t.footer.form}</button>
             <span className="footer-email"><Mail size={14} /> hello@gyyti.com</span>
             <Link to="/privacy">{t.footer.privacy}</Link>
           </div>
-          <div>
+          <div >
             <h3>{t.footer.follow}</h3>
             <a href="https://www.instagram.com/gyytiapp/" target="_blank" rel="noreferrer">Instagram</a>
             <a href="https://www.tiktok.com/@gyytiapp?lang=en" target="_blank" rel="noreferrer">TikTok</a>
