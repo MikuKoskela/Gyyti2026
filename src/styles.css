@@ -258,6 +258,9 @@
 .content-section.bg-secondary { position: relative; isolation: isolate; margin: clamp(1rem,3vw,2.5rem) clamp(5rem,3vw,3rem); overflow: hidden; border: 1px solid color-mix(in oklab, var(--accent) 13%, var(--border)); border-radius: clamp(1.25rem,2.5vw,2rem); background: radial-gradient(ellipse at 8% 0%, color-mix(in oklab, var(--accent) 9%, transparent), transparent 48%), radial-gradient(ellipse at 92% 100%, color-mix(in oklab, var(--primary) 10%, transparent), transparent 44%), linear-gradient(145deg, color-mix(in oklab, var(--secondary) 94%, var(--accent)), color-mix(in oklab, var(--secondary) 94%, var(--background))); box-shadow: 0 24px 70px color-mix(in oklab, var(--background) 45%, transparent), inset 0 1px 0 color-mix(in oklab, var(--foreground) 7%, transparent); }
 .content-section.bg-secondary.event-section { margin-inline: clamp(1rem, 3vw, 3rem); }
 .event-section { padding-inline: clamp(0rem, 3vw, 2rem); }
+@media (max-width: 760px) {
+  .site-background-area > .content-section.bg-secondary:not(.event-section) { margin-inline: clamp(1rem, 3vw, 3rem); }
+}
 .event-heading { margin-bottom: 2rem; }
 .event-heading h2 { max-width: 13ch; }
 .event-view-switch { display: inline-flex; gap: .3rem; padding: .3rem; border: 1px solid var(--border); border-radius: 999px; background: color-mix(in oklab, var(--background) 76%, transparent); }
