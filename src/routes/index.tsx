@@ -36,18 +36,26 @@ import { detectLang, storeUrl, translations, type Lang } from "@/lib/i18n";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Gyyti — Kimppakyydit helposti" },
+      { title: "Gyyti – Kimppakyydit ja kyydit Suomessa" },
       {
         name: "description",
-        content: "Gyyti on kimppakyyti alusta, jonka tavoite on yhdistää samaan suuntaan kulkevat ihmiset työmatkoille, tapahtumiin ja yhteisöihin.",
+        content: "Etsi kimppakyytejä ja tarjoa vapaita paikkoja Suomessa. Hae kyytiä esimerkiksi reitille Tampereelta Turkuun tai kaupunkien välillä.",
       },
-      { property: "og:title", content: "Gyyti — Ilmainen kimppakyyti sovellus" },
+      { property: "og:title", content: "Gyyti – Kimppakyydit ja kyydit Suomessa" },
       {
         property: "og:description",
-        content: "Ilmainen kimppakyyti sovellus autoilijoille ja matkustajille. Luo ja löydä kyyti helposti.",
+        content: "Etsi kimppakyytejä ja tarjoa vapaita paikkoja Suomessa. Hae kyytiä esimerkiksi reitille Tampereelta Turkuun tai kaupunkien välillä.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Gyyti" },
+      { property: "og:url", content: "https://gyyti.com/" },
+      { property: "og:locale", content: "fi_FI" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Gyyti – Kimppakyydit ja kyydit Suomessa" },
+      {
+        name: "twitter:description",
+        content: "Etsi kimppakyytejä ja tarjoa vapaita paikkoja Suomessa. Hae kyytiä esimerkiksi reitille Tampereelta Turkuun tai kaupunkien välillä.",
+      },
     ],
     links: [{ rel: "canonical", href: "https://gyyti.com/" }],
   }),
@@ -69,8 +77,83 @@ const useCasePhotoUrls = [
   "https://unsplash.com/photos/students-talking-and-laughing-in-a-lecture-hall-TB5HpfJf7mA",
   "https://unsplash.com/photos/a-group-of-people-sitting-on-a-couch-in-a-living-room-W5phBffrIH4",
 ];
+const eventCardPhotos = [
+  "/event-winter-concert.webp",
+  "/event-hockey-night.webp",
+  "/event-spring-festival.webp",
+] as const;
 const featureIcons: LucideIcon[] = [Sparkles, RouteIcon, MessageCircle, Check, Users, Clock3, ShieldCheck, Leaf];
 type Theme = "system" | "light" | "dark";
+type GeoSeoContent = {
+  heading: string;
+  intro: string;
+  routesHeading: string;
+  routes: string[];
+  availability: string;
+  faqHeading: string;
+  faqs: { question: string; answer: string }[];
+};
+
+const geoSeoContent: Record<Lang, GeoSeoContent> = {
+  fi: {
+    heading: "Kimppakyydit ja kyydit Suomessa",
+    intro: "Etsitkö kyytiä kaupungista toiseen tai matkaseuraa samalle reitille? Gyyti auttaa etsimään avoimia kyytejä ja yhdistämään samaan suuntaan kulkevia ihmisiä Suomessa.",
+    routesHeading: "Esimerkkejä kaupunkien välisistä reittihauista",
+    routes: [
+      "Tampereelta Turkuun",
+      "Turusta Tampereelle",
+      "Helsingistä Tampereelle",
+      "Tampereelta Helsinkiin",
+      "Jyväskylästä Helsinkiin",
+      "Oulusta Kuopioon",
+    ],
+    availability: "Nämä ovat esimerkkejä hakureiteistä, eivät lupaus saatavilla olevista kyydeistä. Avoimet kyydit riippuvat käyttäjien kulloinkin julkaisemista matkoista.",
+    faqHeading: "Usein kysyttyä kimppakyydeistä",
+    faqs: [
+      {
+        question: "Mikä kimppakyyti on?",
+        answer: "Kimppakyydissä samaan suuntaan matkustavat jakavat automatkan. Kuljettaja voi tarjota vapaita paikkoja, ja matkustaja voi etsiä itselleen sopivaa kyytiä.",
+      },
+      {
+        question: "Miten löydän kyydin Tampereelta Turkuun?",
+        answer: "Hae Gyyti-kyydinhaussa lähtöpaikaksi Tampere ja määränpääksi Turku. Näet ilmoitetut avoimet kyydit, jos niitä on saatavilla. Reitti on esimerkki hakutavasta, eikä se tarkoita, että kyseiselle välille olisi aina kyytejä.",
+      },
+      {
+        question: "Voinko etsiä kyytejä eri kaupunkien välillä?",
+        answer: "Voit hakea esimerkiksi reittejä Helsingistä Tampereelle, Turusta Tampereelle tai Jyväskylästä Helsinkiin. Kyydit perustuvat käyttäjien julkaisemiin matkoihin, joten tarjonta ja saatavuus vaihtelevat.",
+      },
+    ],
+  },
+  en: {
+    heading: "Shared rides and carpooling in Finland",
+    intro: "Looking for a ride between cities or someone travelling the same way? Gyyti helps people find open rides and connect with others travelling in the same direction in Finland.",
+    routesHeading: "Examples of city-to-city ride searches",
+    routes: [
+      "Tampere to Turku",
+      "Turku to Tampere",
+      "Helsinki to Tampere",
+      "Tampere to Helsinki",
+      "Jyväskylä to Helsinki",
+      "Oulu to Kuopio",
+    ],
+    availability: "These are example searches, not a promise that rides are available. Open rides depend on trips currently posted by users.",
+    faqHeading: "Frequently asked questions about shared rides",
+    faqs: [
+      {
+        question: "What is a shared ride?",
+        answer: "A shared ride is a car journey shared by people travelling in the same direction. Drivers can offer spare seats, and passengers can look for a ride that suits them.",
+      },
+      {
+        question: "How do I find a ride from Tampere to Turku?",
+        answer: "Search Gyyti for Tampere as your starting point and Turku as your destination. You can see posted open rides if any are available. This route is an example search, not a guarantee of rides on that route.",
+      },
+      {
+        question: "Can I search for rides between different Finnish cities?",
+        answer: "You can search routes such as Helsinki to Tampere, Turku to Tampere or Jyväskylä to Helsinki. Rides depend on trips posted by users, so availability varies.",
+      },
+    ],
+  },
+};
 
 function BrandMark() {
   return (
@@ -161,6 +244,7 @@ function Index() {
   const [openUseCases, setOpenUseCases] = useState<number[]>([]);
   const t = translations[lang];
   const planner = t.events.plannerShowcase;
+  const geoContent = geoSeoContent[lang];
 
   useEffect(() => { setLang(detectLang()); }, []);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
@@ -311,16 +395,20 @@ function Index() {
                   <CalendarDays size={22} aria-hidden="true" />
                 </div>
                 <div className="event-card-grid">
-                  {t.events.cards.map((event, index) => (
-                    <article className={`event-card event-card-${index + 1}`} key={event.title}>
-                      <div className="event-card-topline"><span>{event.kind}</span><span>{event.date}</span></div>
-                      <div className="event-card-content">
-                        <h4>{event.title}</h4>
-                        <p><MapPin size={14} aria-hidden="true" />{event.place}</p>
-                      </div>
-                      <div className="event-card-groups"><Users size={14} aria-hidden="true" />{event.groups}</div>
-                    </article>
-                  ))}
+                  {t.events.cards.map((event, index) => {
+                    const photo = eventCardPhotos[index] ?? eventCardPhotos[0];
+                    return (
+                      <article className={`event-card event-card-${index + 1}`} key={event.title}>
+                        <img className="event-card-image" src={photo} alt="" loading="lazy" decoding="async" />
+                        <div className="event-card-topline"><span>{event.kind}</span><span>{event.date}</span></div>
+                        <div className="event-card-content">
+                          <h4>{event.title}</h4>
+                          <p><MapPin size={14} aria-hidden="true" />{event.place}</p>
+                        </div>
+                        <div className="event-card-groups"><Users size={14} aria-hidden="true" />{event.groups}</div>
+                      </article>
+                    );
+                  })}
                 </div>
               </div>
               <aside className="event-group-panel">
@@ -558,6 +646,77 @@ function Index() {
           </p>
         </DialogContent>
       </Dialog>
+
+      <section className="content-section bg-secondary" aria-labelledby="geo-seo-heading">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">{lang === "fi" ? "Kimppakyydit Suomessa" : "Shared rides in Finland"}</p>
+              <h2 id="geo-seo-heading">{geoContent.heading}</h2>
+            </div>
+            <p>{geoContent.intro}</p>
+          </div>
+          <div className="grid gap-8 lg:grid-cols-2">
+            <section aria-labelledby="geo-routes-heading">
+              <h3 id="geo-routes-heading" className="text-xl font-semibold">{geoContent.routesHeading}</h3>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {geoContent.routes.map((route) => (
+                  <li className="rounded-full border border-border bg-background px-4 py-2 text-sm" key={route}>{route}</li>
+                ))}
+              </ul>
+              <p className="mt-4 text-sm leading-6 text-muted-foreground">{geoContent.availability}</p>
+            </section>
+            <section aria-labelledby="geo-faq-heading">
+              <h3 id="geo-faq-heading" className="text-xl font-semibold">{geoContent.faqHeading}</h3>
+              <div className="mt-4 space-y-5">
+                {geoContent.faqs.map((faq) => (
+                  <article key={faq.question}>
+                    <h4 className="font-semibold">{faq.question}</h4>
+                    <p className="mt-1 text-sm leading-6 text-muted-foreground">{faq.answer}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "Organization",
+                "@id": "https://gyyti.com/#organization",
+                name: "Gyyti",
+                url: "https://gyyti.com/",
+                email: "hello@gyyti.com",
+                sameAs: [
+                  "https://www.instagram.com/gyytiapp/",
+                  "https://www.tiktok.com/@gyytiapp",
+                ],
+              },
+              {
+                "@type": "WebSite",
+                "@id": "https://gyyti.com/#website",
+                name: "Gyyti",
+                url: "https://gyyti.com/",
+                inLanguage: "fi",
+                publisher: { "@id": "https://gyyti.com/#organization" },
+              },
+              {
+                "@type": "FAQPage",
+                mainEntity: geoSeoContent.fi.faqs.map(({ question, answer }) => ({
+                  "@type": "Question",
+                  name: question,
+                  acceptedAnswer: { "@type": "Answer", text: answer },
+                })),
+              },
+            ],
+          }),
+        }}
+      />
       </div>
 
       <section id="yhteiso" className="community-section">

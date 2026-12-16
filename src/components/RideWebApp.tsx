@@ -31,8 +31,8 @@ const API_URL = (import.meta.env["VITE_GYYTI_API_URL"] || "https://api.gyyti.com
 const copy = {
   fi: {
     eyebrow: "Gyyti verkossa",
-    title: "Sama suunta,",
-    accent: "Sama Gyyti.",
+    title: "Löydä kimppakyyti",
+    accent: "Suomessa.",
     intro:
       "Löydä kimppakyyti Suomessa. Tutustu lähteviin kyyteihin suoraan sovelluksesta.",
     download: "Lataa Gyyti",
@@ -59,8 +59,8 @@ const copy = {
   },
   en: {
     eyebrow: "Gyyti on the web",
-    title: "Same way,",
-    accent: "Same ride.",
+    title: "Find a shared ride",
+    accent: "in Finland.",
     intro: "Find a car-pool in Finland. Explore upcoming trips in the app.",
     download: "Download Gyyti",
     liveLabel: "Routes across Finland",

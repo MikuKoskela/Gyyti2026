@@ -272,9 +272,10 @@
 .event-overline { color: var(--accent); font: 600 .59rem var(--font-display); letter-spacing: .15em; text-transform: uppercase; }
 .event-showcase-heading h3 { margin-top: .35rem; font: 600 1.3rem var(--font-display); }
 .event-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
-.event-card { position: relative; display: flex; min-height: 12.5rem; flex-direction: column; justify-content: space-between; overflow: hidden; padding: .9rem; border: 1px solid color-mix(in oklab, #fff 15%, transparent); border-radius: .9rem; background: radial-gradient(ellipse at 85% 0%, #ffffff30, transparent 48%), linear-gradient(145deg, #354f69, #24313d 76%); color: #fff; box-shadow: inset 0 1px 0 #ffffff20; }
-.event-card-2 { background: radial-gradient(ellipse at 85% 0%, #ffffff30, transparent 48%), linear-gradient(145deg, #725546, #302a2b 76%); }
-.event-card-3 { background: radial-gradient(ellipse at 85% 0%, #ffffff30, transparent 48%), linear-gradient(145deg, #5c536f, #302a38 76%); }
+.event-card { position: relative; display: flex; min-height: 12.5rem; flex-direction: column; justify-content: space-between; overflow: hidden; padding: .9rem; border: 1px solid color-mix(in oklab, #fff 15%, transparent); border-radius: .9rem; background: #24313d; color: #fff; box-shadow: inset 0 1px 0 #ffffff20; }
+.event-card-image { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.event-card::before { position: absolute; z-index: 1; inset: 0; background: linear-gradient(180deg, #10192365 0%, #10192326 34%, #101923d9 100%); content: ""; pointer-events: none; }
+.event-card > :not(.event-card-image) { position: relative; z-index: 2; }
 .event-card-topline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem; color: #ffffffc9; font: 500 .56rem var(--font-display); }
 .event-card-topline span:first-child { padding: .27rem .5rem; border: 1px solid #ffffff47; border-radius: 999px; background: #10192345; }
 .event-card-content { margin-top: auto; padding-block: 1rem .75rem; }
@@ -560,6 +561,7 @@
   background-repeat: no-repeat;
   background-attachment: fixed;
 }
+.site-background-area > .bg-secondary { background-color: transparent; }
 .ride-web-intro { position: relative; z-index: 1; width: min(100%, 82rem); margin-inline: auto; }
 .ride-web-intro { display: grid; min-height: 36rem; grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); align-items: center; gap: clamp(2rem, 4vw, 4rem); }
 .ride-web-intro-copy { max-width: 39rem; }

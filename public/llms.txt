@@ -1,0 +1,23 @@
+# Gyyti
+
+> Gyyti is a Finnish service for finding and sharing rides with people travelling in the same direction.
+
+Gyyti helps drivers offer spare seats and passengers find open rides. Ride availability depends on trips posted by users and can vary by route and time.
+
+## Main page
+
+- https://gyyti.com/ — Search for rides, learn how Gyyti works, and find information about shared rides in Finland.
+
+## Useful Finnish search terms
+
+- kimppakyyti, kimppakyydit, kyyti, kyydit
+- Tampereelta Turkuun, Turusta Tampereelle
+- Helsingistä Tampereelle, Tampereelta Helsinkiin
+- Jyväskylästä Helsinkiin, Oulusta Kuopioon
+
+The city pairs above are examples of searches only. They are not a claim that rides are currently available on those routes.
+
+## Contact
+
+- https://gyyti.com/privacy
+- hello@gyyti.com
